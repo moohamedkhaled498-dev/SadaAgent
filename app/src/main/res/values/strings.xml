@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">صدى (SadaAgent)</string>
+    <string name="accessibility_service_label">مساعد صدى للتحكم بالشاشة</string>
+    <string name="accessibility_service_description">يسمح لمساعد صدى بقراءة عناصر الشاشة وتنفيذ النقرات والتمرير والكتابة والتقاط لقطة شاشة عند تفعيل الرؤية البصرية (Vision) بناءً على أوامرك الصوتية.</string>
+</resources>
