@@ -10,16 +10,25 @@ class SpeechController(context: Context) {
     private var ttsReady = false
 
     init {
-        tts = TextToSpeech(context.applicationContext) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                val arLocale = Locale("ar", "EG")
-                val result = tts?.setLanguage(arLocale)
-                if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    tts?.setLanguage(Locale("ar"))
+        try {
+            tts = TextToSpeech(context.applicationContext) { status ->
+                if (status == TextToSpeech.SUCCESS) {
+                    try {
+                        val arLocale = Locale("ar", "EG")
+                        val result = tts?.setLanguage(arLocale)
+                        if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                            tts?.setLanguage(Locale("ar"))
+                        }
+                        tts?.setSpeechRate(1.02f)
+                        ttsReady = true
+                    } catch (_: Exception) {
+                        ttsReady = false
+                    }
                 }
-                tts?.setSpeechRate(1.02f)
-                ttsReady = true
             }
+        } catch (_: Exception) {
+            tts = null
+            ttsReady = false
         }
     }
 

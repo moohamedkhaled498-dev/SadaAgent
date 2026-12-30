@@ -25,24 +25,31 @@ class VoskModelManager(private val context: Context) {
     private val modelsRoot: File
         get() = File(context.filesDir, "vosk_models").apply { mkdirs() }
 
-    private val _state = MutableStateFlow<VoskModelState>(checkInstalled())
+    private val _state = MutableStateFlow(detectState())
     val state: StateFlow<VoskModelState> = _state.asStateFlow()
 
     fun getReadyModelDir(): File? {
-        val dir = findModelDir(modelsRoot)
-        return if (dir != null && dir.exists()) dir else null
+        return try {
+            val dir = findModelDir(modelsRoot)
+            if (dir != null && dir.exists()) dir else null
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun detectState(): VoskModelState {
+        val dir = getReadyModelDir() ?: return VoskModelState.NotInstalled
+        return try {
+            val bytes = dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+            val mb = (bytes / (1024L * 1024L)).toInt().coerceAtLeast(1)
+            VoskModelState.Ready(dir.absolutePath, mb)
+        } catch (_: Exception) {
+            VoskModelState.NotInstalled
+        }
     }
 
     fun checkInstalled(): VoskModelState {
-        val dir = getReadyModelDir()
-        if (dir == null) {
-            val s = VoskModelState.NotInstalled
-            _state.value = s
-            return s
-        }
-        val bytes = dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
-        val mb = (bytes / (1024L * 1024L)).toInt().coerceAtLeast(1)
-        val s = VoskModelState.Ready(dir.absolutePath, mb)
+        val s = detectState()
         _state.value = s
         return s
     }

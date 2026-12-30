@@ -93,7 +93,26 @@ class WakeWordService : Service() {
             return START_NOT_STICKY
         }
 
-        startForeground(NOTIFICATION_ID, buildNotification("جاري تشغيل الاستماع الخفيف..."))
+        try {
+            val notification = buildNotification("جاري تشغيل الاستماع الخفيف...")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(
+                    NOTIFICATION_ID,
+                    notification,
+                    android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+                )
+            } else {
+                startForeground(NOTIFICATION_ID, notification)
+            }
+        } catch (e: Exception) {
+            _stats.value = WakeServiceStats(
+                running = false,
+                activeEngineLabel = "تعذر التشغيل",
+                statusText = e.message ?: "تعذر بدء خدمة الخلفية"
+            )
+            stopSelf()
+            return START_NOT_STICKY
+        }
         startActiveEngine()
         return START_STICKY
     }
